@@ -29,6 +29,11 @@
 		],
 		"build": "cd build; ../vendor/bin/phing"
 	},
+    "autoload-dev": {
+        "classmap": [
+            "tests"
+        ]
+    },
 	"require-dev": {
 		"phing/phing": "^2",
 		"phpunit/phpunit": "^9.6",

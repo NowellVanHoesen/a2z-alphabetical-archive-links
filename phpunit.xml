@@ -15,7 +15,7 @@
          verbose="true"
          >
     <testsuites>
-        <testsuite name="default">
+        <testsuite name="A2ZAAL">
             <directory prefix="test-" suffix=".php">./tests/</directory>
         </testsuite>
     </testsuites>

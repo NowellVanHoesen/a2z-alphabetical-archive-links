@@ -150,6 +150,11 @@ install_db() {
 	mysqladmin create $DB_NAME --user="$DB_USER" --password="$DB_PASS"$EXTRA
 }
 
+install_plugin() {
+	git clone ../a2z-alphabetical-archive-links/ $WP_CORE_DIR/wp-content/plugins/a2z-alphabetical-archive-links/
+}
+
 install_wp
+install_plugin
 install_test_suite
 install_db
