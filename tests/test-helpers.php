@@ -1,10 +1,8 @@
-<?
+<?php
 
 namespace NVWD\A2ZAAL\Tests;
 
 use NVWD\A2ZAAL as core;
-
-//require "./src/helpers.php";
 
 class Test_Helpers extends NVWD_TestCase {
 
