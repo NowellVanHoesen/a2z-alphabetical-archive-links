@@ -13,7 +13,7 @@ abstract class NVWD_TestCase extends \WP_UnitTestCase {
 	}
 
 	public static function tear_down_after_class() {
-		deactivate_plugins( static::PLUGIN_PATH );
+		//deactivate_plugins( static::PLUGIN_PATH );
 	}
 
 	private static function register_book_post_type() {
