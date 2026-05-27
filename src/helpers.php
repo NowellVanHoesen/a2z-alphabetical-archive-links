@@ -227,6 +227,6 @@ function add_widget_classname( string $classname, string $block_name ) {
 		return $classname;
 	}
 
-	// phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- unused even though it's part of the return. 
+	// phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- unused even though it's part of the return.
 	return $classname .= ' a2zaal_widget';
 }

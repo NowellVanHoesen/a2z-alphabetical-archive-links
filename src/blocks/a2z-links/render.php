@@ -11,26 +11,31 @@ if ( ! wp_style_is( 'default_a2zaal_style', 'enqueued' ) ) {
 
 $a2zaal_container_classes = [];
 
-if ( $attributes['showCounts'] ) {
+if ( $a2zaal_attributes['showCounts'] ) {
 	$a2zaal_container_classes[] = 'counts';
 }
 
-if ( empty( $attributes['selectedPostType'] ) ) {
-	$attributes['selectedPostType'] = '';
-	
-	$active_post_types = get_a2zaal_active_post_types();
+if ( empty( $a2zaal_attributes['selectedPostType'] ) ) {
+	$a2zaal_attributes['selectedPostType'] = '';
 
-	if ( 1 <= count( $active_post_types ) ) {
-		$attributes['selectedPostType'] = $active_post_types[0];
+	$a2zaal_active_post_types = get_a2zaal_active_post_types();
+
+	if ( 1 <= count( $a2zaal_active_post_types ) ) {
+		$a2zaal_attributes['selectedPostType'] = $a2zaal_active_post_types[0];
 	}
 }
 
-if ( ! empty( $attributes['title'] ) ) {
-	printf( '<h2>%s</h2>', \esc_html( $attributes['title'] ) );
+if ( ! empty( $a2zaal_attributes['title'] ) ) {
+	printf( '<h2>%s</h2>', \esc_html( $a2zaal_attributes['title'] ) );
 }
 
 printf(
 	'<ul %s>%s</ul>',
 	\wp_kses_data( \get_block_wrapper_attributes( [ 'class' => \implode( ' ', $a2zaal_container_classes ) ] ) ),
-	\wp_kses_post( implode( '', get_a2zaal_display_links( $attributes['selectedPostType'], $attributes['showCounts'] ) ) )
+	\wp_kses_post(
+		implode(
+			'',
+			get_a2zaal_display_links( $a2zaal_attributes['selectedPostType'], $a2zaal_attributes['showCounts'] )
+		)
+	)
 );
