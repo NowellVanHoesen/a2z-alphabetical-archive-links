@@ -37,9 +37,9 @@ define( 'A2ZAAL_ROOT_URL', $a2zaal_url );
 define( 'A2ZAAL_PHP_MIN_VERSION', '7.4' );
 define( 'A2ZAAL_WP_MIN_VERSION', '5.8' );
 
-register_activation_hook( A2ZAAL_PLUGIN, 'a2zaal_activation_check' );
-register_deactivation_hook( A2ZAAL_PLUGIN, 'a2zaal_deactivate' );
-register_uninstall_hook( A2ZAAL_PLUGIN, 'a2zaal_uninstall' );
+register_activation_hook( A2ZAAL_PLUGIN, __NAMESPACE__ . '\a2zaal_activation_check' );
+register_deactivation_hook( A2ZAAL_PLUGIN, __NAMESPACE__ . '\a2zaal_deactivate' );
+register_uninstall_hook( A2ZAAL_PLUGIN, __NAMESPACE__ . '\a2zaal_uninstall' );
 
 add_filter( 'a2zaal_do_version_checks', __NAMESPACE__ . '\a2zaal_check_php_version' );
 add_filter( 'a2zaal_do_version_checks', __NAMESPACE__ . '\a2zaal_check_wp_version' );

@@ -6,6 +6,7 @@ abstract class NVWD_TestCase extends \WP_UnitTestCase {
 	const PLUGIN_PATH = 'a2z-alphabetical-archive-links/a2z-alphabetical-archive-links.php';
 
 	public static function set_up_before_class() {
+		set_current_screen( 'dashboard' );
 		activate_plugin( static::PLUGIN_PATH );
 
 		self::register_book_post_type();
@@ -13,7 +14,7 @@ abstract class NVWD_TestCase extends \WP_UnitTestCase {
 	}
 
 	public static function tear_down_after_class() {
-		//deactivate_plugins( static::PLUGIN_PATH );
+		deactivate_plugins( static::PLUGIN_PATH );
 	}
 
 	private static function register_book_post_type() {
