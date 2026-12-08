@@ -34,14 +34,12 @@ if ( is_ssl() ) {
 
 define( 'A2ZAAL_ROOT_URL', $a2zaal_url );
 
-define( 'A2ZAAL_PHP_MIN_VERSION', '7.4' );
 define( 'A2ZAAL_WP_MIN_VERSION', '5.8' );
 
 register_activation_hook( A2ZAAL_PLUGIN, __NAMESPACE__ . '\a2zaal_activation_check' );
 register_deactivation_hook( A2ZAAL_PLUGIN, __NAMESPACE__ . '\a2zaal_deactivate' );
 register_uninstall_hook( A2ZAAL_PLUGIN, __NAMESPACE__ . '\a2zaal_uninstall' );
 
-add_filter( 'a2zaal_do_version_checks', __NAMESPACE__ . '\a2zaal_check_php_version' );
 add_filter( 'a2zaal_do_version_checks', __NAMESPACE__ . '\a2zaal_check_wp_version' );
 add_action( 'admin_init', __NAMESPACE__ . '\a2zaal_verify_versions' );
 
@@ -190,40 +188,7 @@ function a2zaal_check_wp_version( \WP_Error $version_check_errors ) {
 	$version_check_errors->add(
 		'wp_version',
 		esc_html__(
-			'WordPress version check for A2Z Alphabetical Archive Links failed. 
-			A2Z Alphabetical Archive Links should not be active.',
-			'nvwd-a2zaal'
-		)
-	);
-
-	return $version_check_errors;
-}
-// phpcs:disable SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName
-
-/**
- * Check PHP version
- *
- * @author nvwd
- *
- * @since 2.0.0
- *
- * @param \WP_Error $version_check_errors version check errors.
- *
- * @return \WP_Error
- *
- * phpcs:disable SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName -- Slevomat can't make up its mind with or without the '\', so I'm opting for with.
- */
-function a2zaal_check_php_version( \WP_Error $version_check_errors ) {
-	if ( version_compare( PHP_VERSION, A2ZAAL_PHP_MIN_VERSION, '>=' ) ) {
-		return $version_check_errors;
-	}
-
-	add_action( 'admin_notices', 'a2zaal_php_version_failure_message' );
-
-	$version_check_errors->add(
-		'php_version',
-		esc_html__(
-			'PHP version check for A2Z Alphabetical Archive Links failed.
+			'WordPress version check for A2Z Alphabetical Archive Links failed.
 			A2Z Alphabetical Archive Links should not be active.',
 			'nvwd-a2zaal'
 		)
@@ -250,28 +215,6 @@ function a2zaal_wp_version_failure_message() {
 			'nvwd-a2zaal'
 		),
 		A2ZAAL_WP_MIN_VERSION
-	);
-
-	a2zaal_output_admin_notice( $css_class, $message );
-}
-
-/**
- * Create admin notice of PHP version check failure
- *
- * @author nvwd
- *
- * @since 2.0.0
- */
-function a2zaal_php_version_failure_message() {
-	$css_class = 'notice notice-error';
-	$message   = sprintf(
-		/* translators: 1: Minimum php version */
-		__(
-			'A2Z Alphabetical Archive Links requires PHP %1$s to function properly. Please upgrade PHP.
-			A2Z Alphabetical Archive Links has been auto-deactivated.',
-			'nvwd-a2zaal'
-		),
-		A2ZAAL_PHP_MIN_VERSION
 	);
 
 	a2zaal_output_admin_notice( $css_class, $message );
