@@ -165,13 +165,13 @@ function remove_prior_post_a2zaal_data( array &$a2zaal_cpt_option, int $post_id,
  */
 function get_a2zaal_display_links( string $selected_post_type, ?bool $show_counts ) {
 	if ( empty( $selected_post_type ) ) {
-		return [ '<p>' . \__( 'Post type not selected.', 'nvwd-a2zaal' ) . '</p>' ];
+		return [ '<li>' . \__( 'Post type not selected.', 'nvwd-a2zaal' ) . '</li>' ];
 	}
 
 	$post_type_titles_struct = \get_option( $selected_post_type . A2ZAAL_POSTS_SUFFIX, [] );
 
 	if ( empty( $post_type_titles_struct ) ) {
-		return [ '<p>' . \__( 'No links to display.', 'nvwd-a2zaal' ) . '</p>' ];
+		return [ '<li>' . \__( 'No links to display.', 'nvwd-a2zaal' ) . '</li>' ];
 	}
 
 	$post_type_labels = \get_post_type_object( $selected_post_type )->labels;
