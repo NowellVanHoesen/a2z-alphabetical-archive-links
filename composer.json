@@ -35,7 +35,6 @@
         ]
     },
 	"require-dev": {
-		"phing/phing": "^3.0",
 		"phpunit/phpunit": "^9.6",
 		"johnkary/phpunit-speedtrap": "^4.0",
 		"jaschilz/php-coverage-badger": "^2.0",
