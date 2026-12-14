@@ -51,7 +51,7 @@ function maybeAddProcessingStatus( element ) {
 
 	var $postTypeCheckbox = element.querySelector( 'input[type=checkbox]' ),
 		$hiddenInput = document.createElement( 'input' );
-	if ( typeof $postTypeCheckbox == 'undefined') {
+	if ( null === $postTypeCheckbox ) {
 		console.log( "Post Type checkbox not found" );
 		return;
 	}
@@ -84,7 +84,7 @@ function maybeRemoveProcessingStatus( element ) {
 	$postTypeCheckbox.checked = 'checked';
 
 	var $hiddenInput = element.querySelector( 'input[type=hidden]' );
-	if ( typeof $hiddenInput == 'undefined' ) {
+	if ( null === $hiddenInput ) {
 		console.log( "hidden input not found" );
 		return;
 	}

@@ -3,7 +3,7 @@
  *
  * @see https://developer.wordpress.org/block-editor/reference-guides/packages/packages-i18n/
  */
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 
 /**
  * React hook that is used to mark the block wrapper element.
@@ -13,8 +13,6 @@ import { __ } from '@wordpress/i18n';
  */
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
 import { PanelBody, SelectControl, TextControl, ToggleControl } from '@wordpress/components';
-import { useSelect } from '@wordpress/data';
-import { store as coreStore } from '@wordpress/core-data';
 
 /**
  * The edit function describes the structure of your block in the context of the
@@ -27,7 +25,8 @@ import { store as coreStore } from '@wordpress/core-data';
 export default function Edit( { attributes, setAttributes } ) {
 	const blockProps = useBlockProps({ className: 'a2zaal_widget' });
 	const { title, showCounts, selectedPostType } = attributes;
-	const availablePostTypes = NVWDA2ZAAL_activePostTypes;
+	// Added by the plugin with wp_add_inline_script() in the block editor.
+	const availablePostTypes = window.NVWDA2ZAAL_activePostTypes || [];
 
 	return (
 		<>
@@ -40,18 +39,18 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes( { title: value } )
 						}
 					/>
-					{ availablePostTypes !== undefined
+					{ availablePostTypes.length > 0
 						? <SelectControl
-							label="Post Type"
+							label={ __( 'Post Type', 'nvwd-a2zaal' ) }
 							value={ selectedPostType }
 							onChange={ ( value ) =>
 								setAttributes( 	{ selectedPostType: value } )
 							}>
-								{ availablePostTypes?.map( ( postType ) => (
+								{ availablePostTypes.map( ( postType ) => (
 									<option key={ postType } value={ postType }>{ postType }</option>
 								) ) }
 						</SelectControl>
-						: <p>There are no active Post Types. Please select a post type in the plugin settings.</p>
+						: <p>{ __( 'There are no active Post Types. Please select a post type in the plugin settings.', 'nvwd-a2zaal' ) }</p>
 					}
 					<ToggleControl
 						checked={ !! showCounts }
@@ -64,10 +63,18 @@ export default function Edit( { attributes, setAttributes } ) {
 			</InspectorControls>
 			<section { ...blockProps }>
 				{ title && (
-					<h2 className="widget-title">{ __( title, 'nvwd-a2zaal' ) }</h2>
+					<h2 className="widget-title">{ title }</h2>
 				) }
-				{ showCounts && __( `A2z Links placeholder for ${selectedPostType} - with Show Counts enabled`, 'a2z-links' ) }
-				{ ! showCounts && __( `A2z Links placeholder for ${selectedPostType} - with Show Counts disabled`, 'a2z-links' ) }
+				{ showCounts && sprintf(
+					/* translators: %s: post type name */
+					__( 'A2z Links placeholder for %s - with Show Counts enabled', 'nvwd-a2zaal' ),
+					selectedPostType
+				) }
+				{ ! showCounts && sprintf(
+					/* translators: %s: post type name */
+					__( 'A2z Links placeholder for %s - with Show Counts disabled', 'nvwd-a2zaal' ),
+					selectedPostType
+				) }
 			</section>
 		</>
 	);

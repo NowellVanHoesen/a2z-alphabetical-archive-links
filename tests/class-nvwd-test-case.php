@@ -147,6 +147,26 @@ abstract class NVWD_TestCase extends \WP_UnitTestCase {
 				'initial' => 'B',
 				'sort_title' => 'Burbs',
 			],
+			[
+				'title' => 'Éclair Factory',
+				'initial' => 'E',
+				'sort_title' => 'Éclair Factory',
+			],
+			[
+				'title' => 'Ørsted',
+				'initial' => 'O',
+				'sort_title' => 'Ørsted',
+			],
+			[
+				'title' => 'жук',
+				'initial' => 'Ж',
+				'sort_title' => 'жук',
+			],
+			[
+				'title' => '東京物語',
+				'initial' => '東',
+				'sort_title' => '東京物語',
+			],
 		];
 	}
 }

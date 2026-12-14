@@ -46,11 +46,18 @@ class A2zaal_Widget extends WP_Widget {
 		$a2zaal_active_post_types = get_a2zaal_active_post_types();
 
 		printf(
-			'<p>Title: <input class="widefat" name="%s" type="text" value="%s" /></p>',
+			'<p><label for="%1$s">%2$s</label> <input class="widefat" id="%1$s" name="%3$s" type="text" value="%4$s" /></p>',
+			\esc_attr( $this->get_field_id( 'title' ) ),
+			\esc_html__( 'Title:', 'nvwd-a2zaal' ),
 			\esc_attr( $this->get_field_name( 'title' ) ),
 			\esc_attr( $instance['title'] )
 		);
-		printf( '<p>Post Type: <select name="%s">', \esc_attr( $this->get_field_name( 'selected_post_type' ) ) );
+		printf(
+			'<p><label for="%1$s">%2$s</label> <select id="%1$s" name="%3$s">',
+			\esc_attr( $this->get_field_id( 'selected_post_type' ) ),
+			\esc_html__( 'Post Type:', 'nvwd-a2zaal' ),
+			\esc_attr( $this->get_field_name( 'selected_post_type' ) )
+		);
 
 		foreach ( $available_posts_types as $post_type_obj ) {
 			if ( in_array( $post_type_obj->name, $a2zaal_active_post_types, true ) ) {
@@ -65,7 +72,9 @@ class A2zaal_Widget extends WP_Widget {
 
 		print '</select></p>';
 		printf(
-			'<p>Show Counts: <input name="%s" type="checkbox" %s/></p>',
+			'<p><label for="%1$s">%2$s</label> <input id="%1$s" name="%3$s" type="checkbox" %4$s/></p>',
+			\esc_attr( $this->get_field_id( 'show_counts' ) ),
+			\esc_html__( 'Show Counts:', 'nvwd-a2zaal' ),
 			\esc_attr( $this->get_field_name( 'show_counts' ) ),
 			\checked( $instance['show_counts'], 'on', false )
 		);
@@ -127,16 +136,13 @@ class A2zaal_Widget extends WP_Widget {
 	 */
 	public function widget( $args, $instance ) {
 		// TODO: make this dynamic to be able to have custom styles enqueued.
-		if ( ! wp_style_is( 'default_a2zaal_style', 'enqueued' ) ) {
-			\wp_enqueue_style( 'default_a2zaal_style', A2ZAAL_ROOT_URL . '/css/display.css', [], A2ZAAL_VERSION );
-		}
+		\wp_enqueue_style( 'default_a2zaal_style' );
 
 		// A newly added widget has no saved settings yet, e.g. when previewed in the block-based widget editor.
 		$instance = $this->parse_instance( $instance );
 
-		$show_counts = ! empty( $instance['show_counts'] );
-
-		$display_links = get_a2zaal_display_links( (string) $instance['selected_post_type'], $show_counts );
+		$selected_post_type = (string) $instance['selected_post_type'];
+		$show_counts        = ! empty( $instance['show_counts'] );
 
 		$container_classes = [];
 
@@ -144,15 +150,21 @@ class A2zaal_Widget extends WP_Widget {
 			$container_classes[] = 'counts';
 		}
 
-		$container_classes = \apply_filters( 'a2zaal_container_classes', $container_classes, $instance, $args );
-
-		$container_class_output = empty( $container_classes ) ? '' : ' class="' . implode( ' ', $container_classes ) . '"';
+		$container_classes = (array) \apply_filters( 'a2zaal_container_classes', $container_classes, $instance, $args );
 
 		print \wp_kses_post( $args['before_widget'] );
-		print \wp_kses_post( $args['before_title'] . $instance['title'] . $args['after_title'] );
-		print \wp_kses_post( '<ul' . $container_class_output . '>' );
-		print \wp_kses_post( implode( '', $display_links ) );
-		print '</ul>';
+
+		if ( '' !== $instance['title'] ) {
+			print \wp_kses_post( $args['before_title'] );
+			print \esc_html( $instance['title'] );
+			print \wp_kses_post( $args['after_title'] );
+		}
+
+		printf(
+			'<nav aria-label="%s">%s</nav>',
+			\esc_attr( get_a2zaal_nav_label( $selected_post_type ) ),
+			\wp_kses_post( get_a2zaal_links_list( $selected_post_type, $show_counts, $container_classes ) )
+		);
 		print \wp_kses_post( $args['after_widget'] );
 	}
 
@@ -162,6 +174,8 @@ class A2zaal_Widget extends WP_Widget {
 	 * @author nvwd
 	 *
 	 * @param array|null $instance Setting values for specific instance of the widget.
+	 *
+	 * @return array
 	 */
 	private function parse_instance( $instance ) {
 		$defaults = [

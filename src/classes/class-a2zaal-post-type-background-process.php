@@ -86,6 +86,11 @@ class A2ZAAL_Post_Type_Background_Process extends WP_Background_Process {
 	 * @return bool|array false to remove the batch job, $data to push it back onto the queue.
 	 */
 	protected function task( $data ) {
+		// The post type may have been disabled after this batch was queued.
+		if ( ! in_array( $data['post_type'], get_a2zaal_active_post_types(), true ) ) {
+			return false;
+		}
+
 		$this->process_activated_cpt_posts( $data['post_type'], $data['offset'] );
 
 		return false;
@@ -164,6 +169,11 @@ class A2ZAAL_Post_Type_Background_Process extends WP_Background_Process {
 		}
 
 		$processing_count = get_option( 'a2zaal_processing_counts' );
+
+		if ( ! isset( $processing_count['post_type'][ $post_type ] ) ) {
+			return;
+		}
+
 		--$processing_count['post_type'][ $post_type ];
 
 		if ( 1 > $processing_count['post_type'][ $post_type ] ) {
@@ -198,7 +208,7 @@ class A2ZAAL_Post_Type_Background_Process extends WP_Background_Process {
 	 * @return array $response is returned
 	 */
 	public function maybe_handle_heartbeat( $response, $data ) {
-		if ( empty( $data['a2zaal_background_processing_check'] ) ) {
+		if ( empty( $data['a2zaal_background_processing_check'] ) || ! \current_user_can( 'manage_options' ) ) {
 			return $response;
 		}
 

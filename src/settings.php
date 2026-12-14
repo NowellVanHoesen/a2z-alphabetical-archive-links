@@ -39,8 +39,8 @@ function add_settings_page_link( array $links ) {
  */
 function add_settings_menu_link() {
 	\add_options_page(
-		'A2Z Alphabetical Archive Links Options',
-		'A2Z Alphabetical Archive Links',
+		\__( 'A2Z Alphabetical Archive Links Options', 'nvwd-a2zaal' ),
+		\__( 'A2Z Alphabetical Archive Links', 'nvwd-a2zaal' ),
 		'manage_options',
 		'a2zaal-options',
 		__NAMESPACE__ . '\create_settings_page'
@@ -57,17 +57,18 @@ function add_settings_menu_link() {
  */
 function create_settings_page() {
 	if ( ! \current_user_can( 'manage_options' ) ) {
-		die( 'Unauthorized User' );
+		\wp_die( \esc_html__( 'Sorry, you are not allowed to manage these options.', 'nvwd-a2zaal' ), 403 );
 	}
 
 	require A2ZAAL_VIEW_DIR . 'settings-form.php';
 }
 
 \add_action( 'admin_init', __NAMESPACE__ . '\register_plugin_settings' );
-\add_action( 'rest_admin_init', __NAMESPACE__ . '\register_plugin_settings' );
 
 /**
- * Register block widget
+ * Register the a2zaal active post types setting so any update to it is sanitized
+ * The setting is not exposed in the REST API: changing it has to go through the settings page, which also
+ * processes the enabled/disabled post types and rebuilds the rewrite rules.
  *
  * @author nvwd
  *
@@ -75,22 +76,45 @@ function create_settings_page() {
  */
 function register_plugin_settings() {
 	$args = [
-		'default'      => [],
-		'type'         => 'array',
-		'show_in_rest' => [
-			'schema' => [
-				'type'  => 'array',
-				'items' => [
-					'type' => 'string',
-				],
-			],
-		],
+		'default'           => [],
+		'type'              => 'array',
+		'sanitize_callback' => __NAMESPACE__ . '\sanitize_a2zaal_post_types',
 	];
 
 	\register_setting( 'options', 'a2zaal_post_types', $args );
 }
 
-add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\output_a2z_active_post_types' );
+\add_action( 'admin_init', __NAMESPACE__ . '\maybe_reindex_a2zaal_post_types' );
+
+/**
+ * Re-index the active post types when the stored format changed in a plugin update,
+ * e.g. 2.2 ignores leading punctuation and groups accented letters under their base letter.
+ *
+ * @author nvwd
+ *
+ * @since 2.2.0
+ */
+function maybe_reindex_a2zaal_post_types() {
+	if ( A2ZAAL_INDEX_VERSION <= (int) \get_option( 'a2zaal_index_version', 0 ) ) {
+		return;
+	}
+
+	\update_option( 'a2zaal_index_version', A2ZAAL_INDEX_VERSION, true );
+
+	$a2zaal_active_post_types = get_a2zaal_active_post_types();
+
+	if ( empty( $a2zaal_active_post_types ) ) {
+		return;
+	}
+
+	foreach ( $a2zaal_active_post_types as $active_post_type ) {
+		remove_disabled_cpts( $active_post_type );
+	}
+
+	\do_action( 'a2zaal_setup_background_processes', $a2zaal_active_post_types );
+}
+
+add_action( 'enqueue_block_editor_assets', __NAMESPACE__ . '\output_a2z_active_post_types' );
 
 /**
  * Outputs the a2z active post types for use in the block editor
@@ -147,32 +171,31 @@ function maybe_process_a2zaal_settings_save( WP_Screen $screen_obj ) {
 function process_options_submission( array $a2zaal_original_cpts ) {
 	\check_admin_referer( 'a2zaal-options' );
 
-	// phpcs:disable SlevomatCodingStandard.Variables.DisallowSuperGlobalVariable.DisallowedSuperGlobalVariable -- checking if the _POST var exists before sanitizing it.
-	$submitted_cpts = isset( $_POST['a2zaal_enabled_post_type'] )
-		? array_map( 'sanitize_text_field', \wp_unslash( $_POST['a2zaal_enabled_post_type'] ) )
-		: false;
-	// phpcs:enable SlevomatCodingStandard.Variables.DisallowSuperGlobalVariable.DisallowedSuperGlobalVariable
-
-	$enable_cpts  = [];
-	$disable_cpts = [];
-
-	if ( $submitted_cpts ) {
-		$enable_cpts  = array_diff( $submitted_cpts, $a2zaal_original_cpts );
-		$disable_cpts = array_diff( $a2zaal_original_cpts, $submitted_cpts );
-	} else {
-		$submitted_cpts = [];
-		$disable_cpts   = $a2zaal_original_cpts;
+	if ( ! \current_user_can( 'manage_options' ) ) {
+		\wp_die( \esc_html__( 'Sorry, you are not allowed to manage these options.', 'nvwd-a2zaal' ), 403 );
 	}
+
+	// phpcs:disable SlevomatCodingStandard.Variables.DisallowSuperGlobalVariable.DisallowedSuperGlobalVariable, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by sanitize_a2zaal_post_types(), which keeps only existing post type names.
+	$submitted_cpts = isset( $_POST['a2zaal_enabled_post_type'] )
+		? sanitize_a2zaal_post_types( \wp_unslash( $_POST['a2zaal_enabled_post_type'] ) )
+		: [];
+	// phpcs:enable SlevomatCodingStandard.Variables.DisallowSuperGlobalVariable.DisallowedSuperGlobalVariable, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+	$enable_cpts  = array_diff( $submitted_cpts, $a2zaal_original_cpts );
+	$disable_cpts = array_diff( $a2zaal_original_cpts, $submitted_cpts );
+
+	// Save first: the background process only indexes post types that are active.
+	\update_option( 'a2zaal_post_types', $submitted_cpts, true );
 
 	maybe_remove_disabled_cpt_a2zaal_posts( $disable_cpts );
 
 	maybe_setup_background_post_type_process( $enable_cpts );
 
-	if ( ! empty( $disable_cpts ) || ! empty( $enable_cpts ) ) {
-		a2zaal_clear_rewrite_rules();
+	if ( empty( $disable_cpts ) && empty( $enable_cpts ) ) {
+		return;
 	}
 
-	\update_option( 'a2zaal_post_types', $submitted_cpts, true );
+	a2zaal_clear_rewrite_rules();
 }
 
 /**
@@ -222,20 +245,15 @@ function remove_disabled_cpts( string $disabled_post_type ) {
  * @param string $disabled_post_type disabled post type to check for background processing.
  */
 function maybe_remove_current_processing( string $disabled_post_type ) {
-	$a2zaal_background_processing = \get_option( 'a2zaal_background_processing', [] );
+	$a2zaal_processing_counts = \get_option( 'a2zaal_processing_counts', [] );
 
-	if ( ! isset( $a2zaal_background_processing['post-type'][ $disabled_post_type ] ) ) {
+	if ( ! isset( $a2zaal_processing_counts['post_type'][ $disabled_post_type ] ) ) {
 		return;
 	}
 
-	unset( $a2zaal_background_processing['post-type'][ $disabled_post_type ] );
-	\update_option( 'a2zaal_background_processing', $a2zaal_background_processing, true );
-
-	if ( ! empty( $a2zaal_background_processing['post-type'] ) ) {
-		return;
-	}
-
-	clear_scheduled_processing( 'a2zaal_process_activation_cron' );
+	// Batches already queued for this post type are skipped, as it is no longer active.
+	unset( $a2zaal_processing_counts['post_type'][ $disabled_post_type ] );
+	\update_option( 'a2zaal_processing_counts', $a2zaal_processing_counts, true );
 }
 
 /**
