@@ -46,6 +46,7 @@ function get_a2zaal_processing_post_types() {
 
 /**
  * This is where the magic happens, return the first character of the provided title and the string used for sorting
+ * leading non-alphanumeric characters (quotes, punctuation, etc.) are ignored
  * if the title begins with one or more 'a', 'an', 'and', and/or 'the', ignore them and goto the next word
  * if the title then begins with a number return '#', otherwise return the first alpha character, capitalized.
  * return the adjusted title for proper sorting when the links are retireved
@@ -63,8 +64,9 @@ function get_post_a2zaal_info( string $post_title ) {
 		return false;
 	}
 
-	// Regex explained: https://regex101.com/r/B8vbdX/2.
-	preg_match( '/^(?:(?:the|and|an|a)\s+)?((.).*)/iu', $post_title, $a2zaal_char );
+	// Regex explained: https://regex101.com/r/6UXYwQ/1.
+	preg_match( '/^[^\p{L}\p{N}]*(?:(?:the|and|an|a)\s+)?[^\p{L}\p{N}]*(([\p{L}\p{N}]).*)/iu', $post_title, $a2zaal_char );
+
 	$post_a2zaal_info = [
 		'sort_title' => $a2zaal_char[1],
 		'initial'    => strtoupper( $a2zaal_char[2] ),

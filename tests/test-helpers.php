@@ -21,4 +21,8 @@ class Test_Helpers extends NVWD_TestCase {
 		$this->assertSame( $initial, $results['initial'] );
 		$this->assertSame( $sort_title, $results['sort_title'] );
 	}
+
+	public function test_get_post_a2zaal_info_without_alphanumeric_characters() {
+		$this->assertFalse( core\get_post_a2zaal_info( '!!!' ) );
+	}
 }

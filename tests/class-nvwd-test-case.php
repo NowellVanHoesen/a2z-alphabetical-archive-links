@@ -122,6 +122,31 @@ abstract class NVWD_TestCase extends \WP_UnitTestCase {
 				'initial' => 'A',
 				'sort_title' => 'American Tail',
 			],
+			[
+				'title' => '"Weird Al" Yankovic',
+				'initial' => 'W',
+				'sort_title' => 'Weird Al" Yankovic',
+			],
+			[
+				'title' => '...And Justice for All',
+				'initial' => 'J',
+				'sort_title' => 'Justice for All',
+			],
+			[
+				'title' => '(500) Days of Summer',
+				'initial' => '0',
+				'sort_title' => '500) Days of Summer',
+			],
+			[
+				'title' => '¡Three Amigos!',
+				'initial' => 'T',
+				'sort_title' => 'Three Amigos!',
+			],
+			[
+				'title' => "The 'Burbs",
+				'initial' => 'B',
+				'sort_title' => 'Burbs',
+			],
 		];
 	}
 }
