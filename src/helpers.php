@@ -67,6 +67,10 @@ function get_post_a2zaal_info( string $post_title ) {
 	// Regex explained: https://regex101.com/r/6UXYwQ/1.
 	preg_match( '/^[^\p{L}\p{N}]*(?:(?:the|and|an|a)\s+)?[^\p{L}\p{N}]*(([\p{L}\p{N}]).*)/iu', $post_title, $a2zaal_char );
 
+	if ( empty( $a2zaal_char ) ) {
+		return false;
+	}
+
 	$post_a2zaal_info = [
 		'sort_title' => $a2zaal_char[1],
 		'initial'    => strtoupper( $a2zaal_char[2] ),
