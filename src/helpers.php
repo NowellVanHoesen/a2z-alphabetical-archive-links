@@ -63,8 +63,8 @@ function get_post_a2zaal_info( string $post_title ) {
 		return false;
 	}
 
-	// Regex explained: https://regex101.com/r/B8vbdX/1.
-	preg_match( '/\A(?|a |an |and |the )*(([a-zA-Z]{1}|[\d]{1,}).*)\z/i', $post_title, $a2zaal_char );
+	// Regex explained: https://regex101.com/r/B8vbdX/2.
+	preg_match( '/^(?:(?:the|and|an|a)\s+)?((.).*)/iu', $post_title, $a2zaal_char );
 	$post_a2zaal_info = [
 		'sort_title' => $a2zaal_char[1],
 		'initial'    => strtoupper( $a2zaal_char[2] ),
