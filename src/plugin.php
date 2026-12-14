@@ -33,7 +33,7 @@ function define_a2zaal_rewrite_tag() {
 	define( 'A2ZAAL_REWRITE_TAG', '' === $a2zaal_rewrite_tag ? 'a2z' : $a2zaal_rewrite_tag );
 }
 
-require A2ZAAL_SOURCE_DIR . 'vender/wp-background-processing/wp-background-processing.php';
+require A2ZAAL_SOURCE_DIR . 'vendor/wp-background-processing/wp-background-processing.php';
 require A2ZAAL_SOURCE_DIR . 'classes/class-a2zaal-post-type-background-process.php';
 
 if ( is_admin() ) {
