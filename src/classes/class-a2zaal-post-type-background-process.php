@@ -124,7 +124,7 @@ class A2ZAAL_Post_Type_Background_Process extends WP_Background_Process {
 
 			$processing_count['post_type'][ $post_type ] = 0;
 
-			while ( $current_offset <= $post_count ) {
+			while ( $current_offset < $post_count ) {
 				$data = [
 					'post_type'      => $post_type,
 					'offset'         => $current_offset,
