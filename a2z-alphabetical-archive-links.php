@@ -4,7 +4,7 @@
 	Plugin URI: https://github.com/NowellVanHoesen/a2z-alphabetical-archive-links/wiki
 	Description: Get a list of characters, A to Z, from the initial character of a post or CPT title.
 				The Initials will link to an archive page of posts/CPTs that begin with that character.
-	Version: 2.2
+	Version: 2.2.0
 	Requires at least: 5.8
 	Requires PHP: 7.4
 	Author: Nowell VanHoesen
