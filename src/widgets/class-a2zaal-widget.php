@@ -38,13 +38,7 @@ class A2zaal_Widget extends WP_Widget {
 	 * }
 	 */
 	public function form( $instance ) {
-		$defaults = [
-			'selected_post_type' => '',
-			'title'              => '',
-			'show_counts'        => '',
-		];
-
-		$instance = \wp_parse_args( (array) $instance, $defaults );
+		$instance = $this->parse_instance( $instance );
 
 		$available_posts_types = \get_post_types( [ 'publicly_queryable' => true ], 'objects' );
 
@@ -136,9 +130,12 @@ class A2zaal_Widget extends WP_Widget {
 			\wp_enqueue_style( 'default_a2zaal_style', A2ZAAL_ROOT_URL . '/css/display.css', [], A2ZAAL_VERSION );
 		}
 
+		// A newly added widget has no saved settings yet, e.g. when previewed in the block-based widget editor.
+		$instance = $this->parse_instance( $instance );
+
 		$show_counts = ! empty( $instance['show_counts'] );
 
-		$display_links = get_a2zaal_display_links( $instance['selected_post_type'], $show_counts );
+		$display_links = get_a2zaal_display_links( (string) $instance['selected_post_type'], $show_counts );
 
 		$container_classes = [];
 
@@ -156,6 +153,23 @@ class A2zaal_Widget extends WP_Widget {
 		print \wp_kses_post( implode( '', $display_links ) );
 		print '</ul>';
 		print \wp_kses_post( $args['after_widget'] );
+	}
+
+	/**
+	 * Fill in default values for any widget instance settings that are missing.
+	 *
+	 * @author nvwd
+	 *
+	 * @param array|null $instance Setting values for specific instance of the widget.
+	 */
+	private function parse_instance( $instance ) {
+		$defaults = [
+			'selected_post_type' => '',
+			'title'              => '',
+			'show_counts'        => '',
+		];
+
+		return \wp_parse_args( (array) $instance, $defaults );
 	}
 	// phpcs:enable SlevomatCodingStandard.TypeHints.ParameterTypeHint.MissingNativeTypeHint
 }
