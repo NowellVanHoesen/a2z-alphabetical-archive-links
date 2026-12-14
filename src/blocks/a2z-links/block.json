@@ -32,8 +32,8 @@
 			"default": ""
 		}
 	},
-	"textdomain": "a2z-links",
+	"textdomain": "nvwd-a2zaal",
 	"editorScript": "file:./index.js",
 	"render": "file:./render.php",
-	"style": "file:../css/display.css"
+	"style": "default_a2zaal_style"
 }

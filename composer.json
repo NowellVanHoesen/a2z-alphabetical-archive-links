@@ -29,14 +29,17 @@
 		],
 		"build": "cd build; ../vendor/bin/phing"
 	},
+    "autoload-dev": {
+        "classmap": [
+            "tests"
+        ]
+    },
 	"require-dev": {
-		"phing/phing": "^2",
-		"phpunit/phpunit": "^8.0",
-		"johnkary/phpunit-speedtrap": "*",
-		"jaschilz/php-coverage-badger": "*",
-		"automattic/vipwpcs": "^3.0",
-		"slevomat/coding-standard": "~8.0"
-	},
-	"require": {
+		"phpunit/phpunit": "^9.6",
+		"johnkary/phpunit-speedtrap": "^4.0",
+		"jaschilz/php-coverage-badger": "^2.0",
+		"automattic/vipwpcs": "^3.1",
+		"slevomat/coding-standard": "^8.22",
+		"yoast/phpunit-polyfills": "^4.0"
 	}
 }

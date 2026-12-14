@@ -4,7 +4,7 @@
 	Plugin URI: https://github.com/NowellVanHoesen/a2z-alphabetical-archive-links/wiki
 	Description: Get a list of characters, A to Z, from the initial character of a post or CPT title.
 				The Initials will link to an archive page of posts/CPTs that begin with that character.
-	Version: 2.1.1
+	Version: 2.2
 	Requires at least: 5.8
 	Requires PHP: 7.4
 	Author: Nowell VanHoesen
@@ -23,25 +23,17 @@ if ( ! defined( 'WPINC' ) ) {
 
 define( 'A2ZAAL_PLUGIN', __FILE__ );
 define( 'A2ZAAL_BASENAME', plugin_basename( A2ZAAL_PLUGIN ) );
-define( 'A2ZAAL_VERSION', '2.1.1' );
+define( 'A2ZAAL_VERSION', '2.2' );
 define( 'A2ZAAL_PLUGIN_ROOT_DIR', trailingslashit( __DIR__ ) );
 
-$a2zaal_url = plugin_dir_url( A2ZAAL_PLUGIN );
+define( 'A2ZAAL_ROOT_URL', plugin_dir_url( A2ZAAL_PLUGIN ) );
 
-if ( is_ssl() ) {
-	$a2zaal_url = str_replace( 'http://', 'https://', $a2zaal_url );
-}
-
-define( 'A2ZAAL_ROOT_URL', $a2zaal_url );
-
-define( 'A2ZAAL_PHP_MIN_VERSION', '7.4' );
 define( 'A2ZAAL_WP_MIN_VERSION', '5.8' );
 
-register_activation_hook( A2ZAAL_PLUGIN, 'a2zaal_activation_check' );
-register_deactivation_hook( A2ZAAL_PLUGIN, 'a2zaal_deactivate' );
-register_uninstall_hook( A2ZAAL_PLUGIN, 'a2zaal_uninstall' );
+register_activation_hook( A2ZAAL_PLUGIN, __NAMESPACE__ . '\a2zaal_activation_check' );
+register_deactivation_hook( A2ZAAL_PLUGIN, __NAMESPACE__ . '\a2zaal_deactivate' );
+// Uninstall clean up is handled in uninstall.php.
 
-add_filter( 'a2zaal_do_version_checks', __NAMESPACE__ . '\a2zaal_check_php_version' );
 add_filter( 'a2zaal_do_version_checks', __NAMESPACE__ . '\a2zaal_check_wp_version' );
 add_action( 'admin_init', __NAMESPACE__ . '\a2zaal_verify_versions' );
 
@@ -85,36 +77,21 @@ function a2zaal_deactivate() {
 	 * remove any activated post type data
 	 */
 	do_action( 'a2zaal_deactivation' );
+
+	// The plugin is still loaded during deactivation, so stop it adding its rules before they are rebuilt.
+	remove_filter( 'rewrite_rules_array', __NAMESPACE__ . '\maybe_modify_rewrite_rules_array' );
 	a2zaal_clear_rewrite_rules();
 }
 
 /**
- * Plugin uninstall script
- *
- * @author nvwd
- *
- * @since 2.0.0
- */
-function a2zaal_uninstall() {
-
-	$a2zaal_active_post_types = get_a2zaal_active_post_types();
-
-	foreach ( $a2zaal_active_post_types as $active_cpt ) {
-		remove_disabled_cpts( $active_cpt );
-	}
-
-	delete_option( 'a2zaal_post_types' );
-}
-
-/**
- * Delete rewrite rules option wrapper
+ * Rebuild the rewrite rules, e.g. after the a2zaal active post types change
  *
  * @author nvwd
  *
  * @since 2.0.0
  */
 function a2zaal_clear_rewrite_rules() {
-	delete_option( 'rewrite_rules' );
+	flush_rewrite_rules( false );
 }
 
 /**
@@ -185,45 +162,12 @@ function a2zaal_check_wp_version( \WP_Error $version_check_errors ) {
 		return $version_check_errors;
 	}
 
-	add_action( 'admin_notices', 'a2zaal_wp_version_failure_message' );
+	add_action( 'admin_notices', __NAMESPACE__ . '\a2zaal_wp_version_failure_message' );
 
 	$version_check_errors->add(
 		'wp_version',
 		esc_html__(
-			'WordPress version check for A2Z Alphabetical Archive Links failed. 
-			A2Z Alphabetical Archive Links should not be active.',
-			'nvwd-a2zaal'
-		)
-	);
-
-	return $version_check_errors;
-}
-// phpcs:disable SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName
-
-/**
- * Check PHP version
- *
- * @author nvwd
- *
- * @since 2.0.0
- *
- * @param \WP_Error $version_check_errors version check errors.
- *
- * @return \WP_Error
- *
- * phpcs:disable SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName -- Slevomat can't make up its mind with or without the '\', so I'm opting for with.
- */
-function a2zaal_check_php_version( \WP_Error $version_check_errors ) {
-	if ( version_compare( PHP_VERSION, A2ZAAL_PHP_MIN_VERSION, '>=' ) ) {
-		return $version_check_errors;
-	}
-
-	add_action( 'admin_notices', 'a2zaal_php_version_failure_message' );
-
-	$version_check_errors->add(
-		'php_version',
-		esc_html__(
-			'PHP version check for A2Z Alphabetical Archive Links failed.
+			'WordPress version check for A2Z Alphabetical Archive Links failed.
 			A2Z Alphabetical Archive Links should not be active.',
 			'nvwd-a2zaal'
 		)
@@ -256,28 +200,6 @@ function a2zaal_wp_version_failure_message() {
 }
 
 /**
- * Create admin notice of PHP version check failure
- *
- * @author nvwd
- *
- * @since 2.0.0
- */
-function a2zaal_php_version_failure_message() {
-	$css_class = 'notice notice-error';
-	$message   = sprintf(
-		/* translators: 1: Minimum php version */
-		__(
-			'A2Z Alphabetical Archive Links requires PHP %1$s to function properly. Please upgrade PHP.
-			A2Z Alphabetical Archive Links has been auto-deactivated.',
-			'nvwd-a2zaal'
-		),
-		A2ZAAL_PHP_MIN_VERSION
-	);
-
-	a2zaal_output_admin_notice( $css_class, $message );
-}
-
-/**
  * Display admin notice
  *
  * @author nvwd
@@ -289,13 +211,4 @@ function a2zaal_php_version_failure_message() {
  */
 function a2zaal_output_admin_notice( string $css_class, string $message ) {
 	printf( '<div class="%1$s"><p>%2$s</p></div>', esc_attr( $css_class ), esc_html( $message ) );
-}
-
-if ( function_exists( 'register_block_type' ) ) {
-	add_action(
-		'init',
-		static function () {
-			register_block_type( __DIR__ . '/build/blocks/a2z-links' );
-		}
-	);
 }

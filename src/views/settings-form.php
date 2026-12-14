@@ -16,9 +16,9 @@ $a2zaal_processing_counts = \get_option( 'a2zaal_processing_counts', [] );
 
 ?>
 
-<h1>A2Z Alphabetical Archive Links Options</h1>
-<noscript><h3>This page requires JavaScript to run properly.</h3></noscript>
-<p>Select which post types you would like to enable Alphabetical Archive Links.</p>
+<h1><?php \esc_html_e( 'A2Z Alphabetical Archive Links Options', 'nvwd-a2zaal' ); ?></h1>
+<noscript><h3><?php \esc_html_e( 'This page requires JavaScript to run properly.', 'nvwd-a2zaal' ); ?></h3></noscript>
+<p><?php \esc_html_e( 'Select which post types you would like to enable Alphabetical Archive Links.', 'nvwd-a2zaal' ); ?></p>
 <form name="frm_a2zaal_settings" method="post" action="">
 <?php
 \wp_nonce_field( 'a2zaal-options' );
@@ -60,6 +60,6 @@ foreach ( $a2zaal_registered_post_types as $a2zaal_post_type ) {
 }
 
 ?>
-		<input type="submit" name="sbmt_a2zaal_settings" class="button button-primary" value="Submit">
+		<input type="submit" name="sbmt_a2zaal_settings" class="button button-primary" value="<?php \esc_attr_e( 'Submit', 'nvwd-a2zaal' ); ?>">
 </form>
 <?php

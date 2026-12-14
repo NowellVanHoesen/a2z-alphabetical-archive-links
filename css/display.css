@@ -1,5 +1,5 @@
 /* CSS Document */
-ul.wp-block-nvwda2zaal-a2z-links,
+.wp-block-nvwda2zaal-a2z-links ul,
 .a2zaal_widget ul {
 	display: grid;
 	grid-template-columns: repeat( auto-fill, minmax( 2.625rem, 1fr ) );
@@ -7,7 +7,7 @@ ul.wp-block-nvwda2zaal-a2z-links,
 	list-style: none;
 	margin: 0;
 }
-ul.wp-block-nvwda2zaal-a2z-links.counts,
+.wp-block-nvwda2zaal-a2z-links ul.counts,
 .a2zaal_widget ul.counts {
 	grid-template-columns: repeat( auto-fill, minmax( 3rem, 1fr ) );
 }

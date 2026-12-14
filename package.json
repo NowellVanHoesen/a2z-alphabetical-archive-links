@@ -9,6 +9,6 @@
     "plugin-zip": "wp-scripts plugin-zip"
   },
   "devDependencies": {
-    "@wordpress/scripts": "^32.0.0"
+    "@wordpress/scripts": "^35.0.0"
   }
 }

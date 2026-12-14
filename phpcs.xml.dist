@@ -197,8 +197,7 @@
 	<exclude-pattern>tests/*</exclude-pattern>
 	<exclude-pattern>vendor/*</exclude-pattern>
 	<exclude-pattern>*/node_modules/*</exclude-pattern>
-	<exclude-pattern>*/vendor/*</exclude-pattern>
-	<exclude-pattern>*/vender/*</exclude-pattern>
+	<exclude-pattern>*/src/vendor/*</exclude-pattern>
 	<exclude-pattern>build/*</exclude-pattern>
 	<exclude-pattern>.git/*</exclude-pattern> <!-- stop phpcs from scanning the reflog (.git/logs/ref/*) -->
 	<exclude-pattern>src/views/settings-form.php</exclude-pattern> <!-- SlevomatCodingStandard has an issue with php files that mix html and code -->
