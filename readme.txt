@@ -3,9 +3,9 @@ Contributors: nvwd
 Donate link: http://nvwebdev.com
 Tags: post title, custom post type title, cpt title, title, alphabetical
 Requires at least: 5.8.0
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,8 @@ If the title begins with the following words, the first character of the second 
 * 'The Pony' will be listed under 'P'
 * 'Android Green is Nice' will be listed under 'A'
 * 'The 10 Strangest Foods' will be places under '#' (number sign)
+* '"Weird Al" Yankovic' will be listed under 'W' (leading punctuation is ignored)
+* 'Éclair Recipes' will be listed under 'E' (accents are ignored)
 
 
 == Installation ==
@@ -50,6 +52,31 @@ None at this time
 1. A2Z Links block output with counts enabled
 
 == Changelog ==
+
+= 2.2.1 =
+
+updated this file for the changes in release 2.2.0
+updated the Tested up to version to 7.2
+
+= 2.2.0 =
+
+* Security: Archive links, titles and counts are now escaped before output.
+* Security: Only administrators can save the plugin settings or see background processing status, and only registered post types can be enabled.
+* Security: Malformed archive URLs (unknown initials, unregistered post types, array parameters) now return a 404 instead of a PHP error.
+* Fixed: The block's title and "Show Counts" settings were ignored on the front end.
+* Fixed: Adding the legacy widget caused a fatal error before a post type was selected.
+* Fixed: The block stylesheet did not load.
+* Fixed: Other lists on an A2Z archive page (such as a Recent Posts widget) keep their own number of posts instead of showing every post.
+* Fixed: Drafts, private, pending and trashed posts were included in the links and counts. Deleted and unpublished posts are now removed.
+* Fixed: Renaming a post within the same letter did not update its sort order.
+* Fixed: Links for post types with a custom archive slug, or for sites without pretty permalinks.
+* Changed: Leading punctuation and quotes are ignored when grouping titles ('"Weird Al" Yankovic' is listed under 'W').
+* Changed: Accented letters are grouped under their base letter ('Éclair' is listed under 'E'), and titles in other scripts get their own groups (Ж, 東).
+* Changed: The links are wrapped in a navigation landmark, and each link has an accessible label that includes the post count.
+* Changed: Archive pages for the "#" group are titled "a number".
+* Changed: All plugin text can now be translated, including the block.
+* Changed: The stored title index is no longer loaded on every page request.
+* Changed: Deleting the plugin removes all of its stored data.
 
 = 2.1.1 =
 
@@ -92,6 +119,10 @@ Changed link builder again to account for modified front page settings
 Initial release
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+
+Security and bug fix release. After updating, titles are re-indexed in the background, and links may briefly show "No links to display." The block's link list is now wrapped in a <nav> element, so update any custom CSS that targets ul.wp-block-nvwda2zaal-a2z-links.
 
 = 2.0.0 =
 
