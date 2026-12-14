@@ -14,11 +14,12 @@ class A2zaal_Widget extends WP_Widget {
 	 */
 	public function __construct() {
 		$opts = [
-			'classname'   => 'a2zaal_widget',
-			'description' => __(
+			'classname'             => 'a2zaal_widget',
+			'description'           => __(
 				'Display a list of post/cpt title initials that link to a list of posts beginning with that initial.',
 				'nvwd-a2zaal'
 			),
+			'show_instance_in_rest' => true,
 		];
 
 		parent::__construct( 'a2zaal_widget', __( 'A2Z Alphabetical Archive Links', 'nvwd-a2zaal' ), $opts );
